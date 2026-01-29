@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi princesa</title>
+
+<style>
+body{
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    background:#ffeef8;
+    font-family:'Arial Rounded MT Bold',sans-serif;
+    overflow:hidden;
+}
+
+.container{
+    background:rgba(255,255,255,.9);
+    padding:25px 25px 35px;
+    border-radius:20px;
+    box-shadow:0 15px 30px rgba(0,0,0,.15);
+    text-align:center;
+    max-width:90%;
+    z-index:10;
+}
+
+h1{
+    color:#d63384;
+    margin-bottom:12px;
+}
+
+button{
+    padding:14px 28px;
+    font-size:1.1rem;
+    border:none;
+    border-radius:50px;
+    background:#ff4d6d;
+    color:white;
+    cursor:pointer;
+    transition:.2s;
+}
+button:hover{
+    background:#c9184a;
+    transform:scale(1.1);
+}
+
+/* Corazones */
+.heart{
+    position:fixed;
+    top:-10vh;
+    font-size:20px;
+    animation:fall linear forwards;
+    pointer-events:none;
+    opacity:0;
+}
+@keyframes fall{
+    0%{transform:translateY(0) rotate(0);opacity:0;}
+    10%{opacity:1;}
+    100%{transform:translateY(120vh) rotate(360deg);opacity:0;}
+}
+
+/* Caja */
+.box-container{
+    display:none;
+    margin-top:35px;
+    height:200px;
+    position:relative;
+}
+
+.pixel-box{
+    width:100px;
+    height:65px;
+    margin:auto;
+    position:relative;
+    background:linear-gradient(145deg,#8b4513,#5d2e0f);
+    border:4px solid #3e2723;
+    box-shadow:
+        inset 4px 4px 0 rgba(255,255,255,.2),
+        inset -6px -6px 0 rgba(0,0,0,.3),
+        0 10px 20px rgba(0,0,0,.3);
+    transition:transform 1s ease, opacity 1s ease;
+}
+
+.pixel-box.vanish{
+    transform:translateY(150px);
+    opacity:0;
+}
+
+/* Tapa */
+.pixel-lid{
+    position:absolute;
+    top:-22px;
+    left:-4px;
+    width:100px;
+    height:22px;
+    background:#a0522d;
+    border:4px solid #3e2723;
+    transform-origin:left bottom;
+    transition:transform .8s cubic-bezier(.2,1.5,.4,1);
+}
+
+/* Anillo */
+.pixel-ring{
+    position:absolute;
+    opacity:0;
+    transition:opacity .8s ease;
+}
+
+.pixel-ring.fixed{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:50;
+    opacity:1;
+}
+
+.ring-circle{
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:4px solid gold;
+    box-shadow:0 0 10px gold;
+    margin:auto;
+}
+
+.diamond{
+    width:12px;
+    height:12px;
+    background:cyan;
+    transform:rotate(45deg);
+    margin:auto;
+    margin-bottom:-6px;
+    box-shadow:0 0 10px cyan;
+}
+
+.open .pixel-lid{
+    transform:rotate(-55deg);
+}
+.open .pixel-ring{
+    opacity:1;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1 id="text">Haz clic aquí 💖</h1>
+    <button id="btn" onclick="next()">Click</button>
+
+    <div id="boxWrap" class="box-container">
+        <div id="box" class="pixel-box">
+            <div class="pixel-lid"></div>
+            <div id="ring" class="pixel-ring">
+                <div class="diamond"></div>
+                <div class="ring-circle"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="answers" class="hidden">
+        <button onclick="answer(true)">Sí</button>
+        <button onclick="answer(false)">No</button>
+    </div>
+</div>
+
+<script>
+let step = 0;
+let hearts = null;
+
+function next(){
+    step++;
+    const t = document.getElementById("text");
+
+    if(step === 1) t.innerText = "Otra vez mi princesa 💕";
+    else if(step === 2) t.innerText = "Otra vez preciosa";
+    else if(step === 3) t.innerText = "Una ultima vez mi vida❤️✨";
+    else start();
+}
+
+function start(){
+    const box = document.getElementById("box");
+    const ring = document.getElementById("ring");
+
+    document.getElementById("text").innerText = "¿Te casarías conmigo?";
+    document.getElementById("btn").classList.add("hidden");
+    document.getElementById("boxWrap").style.display = "block";
+
+    setTimeout(()=>{
+        box.classList.add("open");
+
+        setTimeout(()=>{
+            document.body.appendChild(ring);
+            ring.classList.add("fixed");
+            box.classList.add("vanish");
+            document.getElementById("answers").classList.remove("hidden");
+        },900);
+
+    },500);
+
+    if(!hearts) hearts = setInterval(createHeart, 280);
+}
+
+function createHeart(){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "❤️";
+    h.style.left = Math.random()*100 + "vw";
+    h.style.fontSize = (Math.random()*14 + 16) + "px";
+    h.style.animationDuration = (Math.random()*3 + 4) + "s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 8000);
+}
+
+function answer(si){
+    document.getElementById("answers").classList.add("hidden");
+    document.getElementById("text").innerText = si
+        ? "Shiiiiiiiiiiiiiiiiiiiiiiiiiiii, te amooooooooooooooooooooooooooooo"
+        : "muy tarde, ya eres mi esposa, jsjs eres miaaaaaa, te amoooooooo";
+}
+</script>
+
+</body>
+</html>
